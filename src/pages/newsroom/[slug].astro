@@ -88,6 +88,15 @@ const formattedDate = item.published_at
 <BaseLayout meta={meta} jsonLd={ld} breadcrumbLd={breadcrumbLd}>
   <Fragment slot="head">
     <R2Preconnect />
+    {heroImage && (
+      <link
+        rel="preload"
+        as="image"
+        href={heroImage.src}
+        imagesrcset={heroImage.srcSet}
+        fetchpriority="high"
+      />
+    )}
   </Fragment>
   <article class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
     <a href="/newsroom" class="mb-8 inline-flex text-sm font-medium" style="color: var(--color-primary-ref)">← Back to Newsroom</a>
@@ -105,7 +114,8 @@ const formattedDate = item.published_at
           height={heroImage.height}
           alt={item.title}
           class="h-full w-full object-cover"
-          loading="lazy"
+          loading="eager"
+          fetchpriority="high"
           decoding="async"
         />
       </div>

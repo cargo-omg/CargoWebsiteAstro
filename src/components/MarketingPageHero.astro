@@ -1,4 +1,6 @@
 ---
+import { localPhotoSources, SERVICE_HERO_SIZES } from '@/lib/service-images';
+
 interface Props {
   eyebrow: string;
   title: string;
@@ -21,22 +23,42 @@ const {
   priority = false,
 } = Astro.props;
 const imgAlt = backgroundImageAlt ?? title;
+const localPhoto = backgroundImage?.startsWith('/images/') && /\.jpe?g$/i.test(backgroundImage)
+  ? localPhotoSources(backgroundImage)
+  : undefined;
 ---
 
 {
   backgroundImage ? (
     <section class={`relative overflow-hidden text-white ${className}`} style="background: var(--navy-950);">
-      <img
-        src={backgroundImage}
-        alt={imgAlt}
-        width={1920}
-        height={1080}
-        class="absolute inset-0 h-full w-full object-cover"
-        style={`opacity: ${imageOpacity};`}
-        loading={priority ? 'eager' : 'lazy'}
-        decoding="async"
-        fetchpriority={priority ? 'high' : 'auto'}
-      />
+      {localPhoto ? (
+        <picture class="absolute inset-0 block h-full w-full">
+          <source type="image/webp" srcset={localPhoto.webpSrcSet} sizes={SERVICE_HERO_SIZES} />
+          <img
+            src={backgroundImage}
+            alt={imgAlt}
+            width={1920}
+            height={1080}
+            class="h-full w-full object-cover"
+            style={`opacity: ${imageOpacity};`}
+            loading={priority ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchpriority={priority ? 'high' : 'auto'}
+          />
+        </picture>
+      ) : (
+        <img
+          src={backgroundImage}
+          alt={imgAlt}
+          width={1920}
+          height={1080}
+          class="absolute inset-0 h-full w-full object-cover"
+          style={`opacity: ${imageOpacity};`}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          fetchpriority={priority ? 'high' : 'auto'}
+        />
+      )}
       <div
         class="absolute inset-0"
         style="background: linear-gradient(110deg,rgba(13,44,77,.72),rgba(13,44,77,.48));"

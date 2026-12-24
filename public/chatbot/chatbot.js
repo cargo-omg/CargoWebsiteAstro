@@ -26,7 +26,9 @@
     if (script?.src && !document.querySelector("link[data-omg-chatbot-style]")) {
         const stylesheet = document.createElement("link");
         stylesheet.rel = "stylesheet";
-        stylesheet.href = new URL("chatbot.css", script.src).href;
+        const cssUrl = new URL(script.src);
+        cssUrl.pathname = cssUrl.pathname.replace(/chatbot\.js$/, "chatbot.css");
+        stylesheet.href = cssUrl.href;
         stylesheet.dataset.omgChatbotStyle = "";
         document.head.appendChild(stylesheet);
     }

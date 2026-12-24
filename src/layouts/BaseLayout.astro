@@ -1,8 +1,10 @@
 ---
 import '../styles/global.css';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import TopBar from '../components/TopBar.astro';
-import Header from '../components/react/Header';
-import Footer from '../components/react/Footer';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 import { APP_URL, BRAND_NAME, absoluteUrl } from '../lib/site';
 import type { PageMeta } from '../lib/page-meta';
 import { jsonLdScript, mergeJsonLdScripts, organizationSchema, websiteSchema } from '../lib/json-ld';
@@ -35,6 +37,11 @@ function labelForSegment(seg: string): string {
 }
 
 const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const chatbotVer = createHash('sha1')
+  .update(readFileSync('public/chatbot/chatbot.js'))
+  .update(readFileSync('public/chatbot/chatbot.css'))
+  .digest('hex')
+  .slice(0, 8);
 const showBreadcrumb = showBreadcrumbNav && pathname !== '/';
 const breadcrumbItems = showBreadcrumb
   ? (() => {
@@ -103,9 +110,13 @@ const breadcrumbItems = showBreadcrumb
         <script
           is:inline
           set:html={`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+new Date().getTime(),event:'gtm.js'});function load(){if(w.__omgGtm)return;w.__omgGtm=1;
+var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
+j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);}
+function go(){load();}
+['pointerdown','keydown','touchstart','scroll'].forEach(function(e){w.addEventListener(e,go,{once:true,passive:true});});
+if('requestIdleCallback' in w)w.requestIdleCallback(go,{timeout:3500});
+else w.addEventListener('load',function(){setTimeout(go,1);});
 })(window,document,'script','dataLayer','${gtmId}');`}
         />
       )
@@ -126,7 +137,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     }
     <div class="sticky top-0 z-50">
       <TopBar />
-      <Header client:load />
+      <Header />
     </div>
     <main class="flex-1 overflow-x-hidden">
       {
@@ -155,9 +166,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       }
       <slot />
     </main>
-    <Footer client:load />
-    <link rel="stylesheet" href="/chatbot/chatbot.css" />
-    <script is:inline src="/chatbot/chatbot.js" data-api={`${APP_URL}/api/public/chat`} defer></script>
+    <Footer />
+    <link rel="stylesheet" href={`/chatbot/chatbot.css?v=${chatbotVer}`} />
+    <script is:inline src={`/chatbot/chatbot.js?v=${chatbotVer}`} data-api={`${APP_URL}/api/public/chat`} defer></script>
     <script>
       import { bootAttribution } from '@/lib/attribution-init';
       bootAttribution();

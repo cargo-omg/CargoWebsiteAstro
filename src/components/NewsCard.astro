@@ -37,7 +37,9 @@ const formattedDate = date
           height={cmsImage.height}
           alt={title}
           class="absolute inset-0 h-full w-full object-cover"
-          loading="lazy"
+          sizes={featured ? '(min-width: 1024px) 55vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'}
+          loading={featured ? 'eager' : 'lazy'}
+          fetchpriority={featured ? 'high' : 'auto'}
           decoding="async"
         />
       </div>

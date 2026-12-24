@@ -24,6 +24,7 @@ function walk(dir, out = []) {
     const ext = name.slice(name.lastIndexOf('.')).toLowerCase();
     if (!RASTER.has(ext)) continue;
     if (SKIP_PREFIXES.some((p) => name.startsWith(p))) continue;
+    if (/-\d+\.webp$/i.test(name) || name === 'hero-poster.webp') continue;
     if (rel === 'og-default.png') continue;
     out.push(full);
   }
@@ -34,7 +35,7 @@ function ruleFor(rel) {
   if (/^images\/carriers\//.test(rel)) return { maxWidth: 400, kind: 'logo' };
   if (/^images\/partners\//.test(rel)) return { maxWidth: 400, kind: 'logo' };
   if (/^logo\//.test(rel)) return { maxWidth: 400, kind: 'logo' };
-  if (rel === 'logo.png' || rel === 'proforma-logo.png' || rel === 'images/Logo.png') {
+  if (rel === 'logo.png') {
     return { maxWidth: 1200, kind: 'logo' };
   }
   if (/\.jpe?g$/i.test(rel)) return { maxWidth: 1600, kind: 'photo' };

@@ -8,6 +8,7 @@ import PartnerSection from '@/components/react/PartnerSection';
 import { trackCtaClick } from '@/lib/analytics';
 import { destinationRegions } from '@/data/marketing-destinations';
 import DocumentIntelligenceDemo from '@/components/react/DocumentIntelligenceDemo';
+import { localPhotoSources, SERVICE_CARD_SIZES } from '@/lib/service-images';
 
 const homeServices = homeServiceOrder.map((id) => serviceById(id)).filter((s): s is NonNullable<typeof s> => !!s);
 
@@ -245,15 +246,22 @@ export default function MarketingHomePageClient() {
               className="flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--line)] bg-white text-left transition hover:shadow-[var(--shadow-2)]"
             >
               <div className="relative h-[150px]">
-                <img
-                  src={s.imageUrl}
-                  alt={s.title}
-                  width={400}
-                  height={150}
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
+                <picture className="block h-full w-full">
+                  <source
+                    type="image/webp"
+                    srcSet={localPhotoSources(s.imageUrl).webpSrcSet}
+                    sizes={SERVICE_CARD_SIZES}
+                  />
+                  <img
+                    src={s.imageUrl}
+                    alt={s.title}
+                    width={400}
+                    height={150}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
                 <span
                   className="absolute left-3 top-3 flex h-[34px] w-[34px] items-center justify-center rounded-[3px] text-white shadow-md"
                   style={{ background: 'var(--navy-700)' }}

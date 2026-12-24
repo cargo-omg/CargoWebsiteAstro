@@ -7,6 +7,7 @@ import { pageMeta } from '../../lib/page-meta';
 import { absoluteUrl, BRAND_NAME } from '../../lib/site';
 import { breadcrumbListSchema, itemListSchema, jsonLdScript, serviceSchemas, webPageSchema } from '../../lib/json-ld';
 import { marketingHeroImages } from '../../data/marketing-hero-images';
+import { localPhotoSources, SERVICE_PANEL_SIZES } from '../../lib/service-images';
 
 const meta = pageMeta({
   title: 'Cannabis & Hemp Export Services',
@@ -128,7 +129,10 @@ const breadcrumbLd = JSON.stringify({
               </a>
             </div>
             <div class:list={['overflow-hidden rounded-[var(--radius-lg)] border border-[var(--line)] aspect-[4/3]', flip && 'lg:order-1']}>
-              <img src={s.imageUrl} alt={s.title} class="h-full w-full object-cover" loading="lazy" />
+              <picture class="block h-full w-full">
+                <source type="image/webp" srcset={localPhotoSources(s.imageUrl).webpSrcSet} sizes={SERVICE_PANEL_SIZES} />
+                <img src={s.imageUrl} alt={s.title} class="h-full w-full object-cover" loading="lazy" decoding="async" />
+              </picture>
             </div>
           </article>
         );
