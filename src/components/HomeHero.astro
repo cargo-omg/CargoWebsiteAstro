@@ -7,8 +7,10 @@ import {
   HERO_FALLBACK_IMAGE,
   HERO_FALLBACK_SRCSET,
   HERO_POSTER_SRC,
+  HERO_POSTER_WEBP,
   HERO_VIDEO_SRC,
 } from '@/lib/hero';
+import '@/components/react/AwbTracker.css';
 import { APP_URL } from '@/lib/site';
 import type { CarrierBoardDisplayItem } from '@/types/carrier-board';
 
@@ -33,6 +35,28 @@ const heroGradientImage =
   'linear-gradient(105deg,rgba(13,44,77,.62) 0%,rgba(13,44,77,.48) 42%,rgba(13,44,77,.28) 100%)';
 ---
 
+<script is:inline>
+  (function () {
+    var urgent = /(?:^|[?&])awb=/.test(location.search) || location.hash === '#track-awb';
+    function forceIdle() {
+      window.requestIdleCallback = function (cb) {
+        cb({ didTimeout: true, timeRemaining: function () { return 50; } });
+        return 0;
+      };
+    }
+    if (urgent) forceIdle();
+    function maybeForce(event) {
+      var t = event.target;
+      if (!t || !t.closest) return;
+      if (t.id === 'awb-input' || t.closest('#track-awb')) forceIdle();
+    }
+    document.addEventListener('focusin', maybeForce, true);
+    document.addEventListener('pointerdown', maybeForce, true);
+    window.addEventListener('omgexp:track-focus', forceIdle);
+  })();
+</script>
+
+
 <section class="relative overflow-hidden text-white" style="background: var(--navy-950);">
   {
     mode === 'video' ? (
@@ -48,16 +72,20 @@ const heroGradientImage =
           poster={HERO_POSTER_SRC}
           aria-hidden="true"
         />
-        <img
-          class="home-hero-static absolute inset-0 hidden h-full w-full object-cover opacity-60"
-          src={HERO_POSTER_SRC}
-          alt=""
-          width={1280}
-          height={853}
-          decoding="async"
-          fetchpriority="high"
-          aria-hidden="true"
-        />
+        <picture class="home-hero-static absolute inset-0 hidden h-full w-full">
+          <source srcset={HERO_POSTER_WEBP} type="image/webp" />
+          <img
+            class="h-full w-full object-cover opacity-60"
+            src={HERO_POSTER_SRC}
+            alt=""
+            width={1280}
+            height={853}
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
+            aria-hidden="true"
+          />
+        </picture>
         <div class="home-hero-overlay absolute inset-0" style={`background: ${heroGradientVideo}`} />
       </>
     ) : (
@@ -98,7 +126,7 @@ const heroGradientImage =
         partner GDP warehousing and ISO lab testing, and AI document verification across eight destination
         countries.
       </p>
-      <AwbTracker client:load demo={awbDemo} apiBase={cargoApiBase} />
+      <AwbTracker client:idle demo={awbDemo} apiBase={cargoApiBase} />
       <div class="mt-[22px] flex flex-wrap gap-3.5">
         <a
           href="/contact"
@@ -155,6 +183,9 @@ const heroGradientImage =
           display: none !important;
         }
         .home-hero-static {
+          display: block !important;
+        }
+        picture.home-hero-static {
           display: block !important;
         }
         .home-hero-overlay {

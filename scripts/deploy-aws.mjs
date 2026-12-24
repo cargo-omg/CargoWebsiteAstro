@@ -35,11 +35,11 @@ syncDist(
 );
 // Static media — long cache (filenames are stable; optimize-images.mjs when assets change)
 syncDist(
-  '--exclude "*" --include "images/*" --include "video/*" --include "logo/*" --include "og-default.png" --include "logo.png" --cache-control "public, max-age=2592000"',
+  '--exclude "*" --include "images/*" --include "video/*" --include "logo/*" --include "og-default.png" --include "logo.png" --include "chatbot/*" --include "favicon*" --include "apple-touch-icon.png" --include "web-app-manifest*" --include "manifest.json" --cache-control "public, max-age=2592000"',
 );
-// HTML, sitemap, robots, feed — revalidate every visit
+// HTML, sitemap, robots, feed — browser revalidate, short CDN TTL (full /* invalidation on deploy)
 syncDist(
-  '--delete --exclude "_astro/*" --exclude "images/*" --exclude "video/*" --exclude "logo/*" --exclude "og-default.png" --exclude "logo.png" --cache-control "public, max-age=0, must-revalidate"',
+  '--delete --exclude "_astro/*" --exclude "images/*" --exclude "video/*" --exclude "logo/*" --exclude "og-default.png" --exclude "logo.png" --exclude "chatbot/*" --exclude "favicon*" --exclude "apple-touch-icon.png" --exclude "web-app-manifest*" --exclude "manifest.json" --cache-control "public, max-age=0, s-maxage=60, stale-while-revalidate=300"',
 );
 
 aws(

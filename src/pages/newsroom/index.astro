@@ -70,6 +70,15 @@ const nextUrl = totalPages > 1 ? absoluteUrl(newsroomListPagePath(2)) : undefine
   <Fragment slot="head">
     <R2Preconnect />
     <link rel="preload" as="image" href={marketingHeroImages.newsroom.src} />
+    {featuredImage && (
+      <link
+        rel="preload"
+        as="image"
+        href={featuredImage.src}
+        imagesrcset={featuredImage.srcSet}
+        fetchpriority="high"
+      />
+    )}
   </Fragment>
   <MarketingPageHero
     eyebrow="Newsroom"

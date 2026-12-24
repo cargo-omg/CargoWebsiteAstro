@@ -37,9 +37,9 @@ const ld = jsonLdScript([
   <Fragment slot="head">
     {
       heroMode === 'video' ? (
-        <link rel="preload" href={HERO_POSTER_SRC} as="image" />
+        <link rel="preload" href={HERO_POSTER_SRC} as="image" fetchpriority="high" />
       ) : (
-        <link rel="preload" href={HERO_FALLBACK_IMAGE} as="image" />
+        <link rel="preload" href={HERO_FALLBACK_IMAGE} as="image" fetchpriority="high" />
       )
     }
   </Fragment>

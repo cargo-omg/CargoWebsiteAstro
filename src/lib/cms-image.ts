@@ -23,6 +23,8 @@ function normalizeRemoteUrl(url: string | null | undefined): string | undefined 
   return undefined;
 }
 
+const cmsImageMemo = new Map<string, Promise<CmsImage | undefined>>();
+
 /** ponytail: one helper for Astro + React islands; fallback to raw URL if CMS image fails */
 export async function optimizeCmsImage(
   url: string | null | undefined,
@@ -31,7 +33,19 @@ export async function optimizeCmsImage(
 ): Promise<CmsImage | undefined> {
   const src = normalizeRemoteUrl(url);
   if (!src) return undefined;
+  const key = `${src}|${width}|${height}`;
+  const hit = cmsImageMemo.get(key);
+  if (hit) return hit;
+  const pending = optimizeCmsImageUncached(src, width, height);
+  cmsImageMemo.set(key, pending);
+  return pending;
+}
 
+async function optimizeCmsImageUncached(
+  src: string,
+  width: number,
+  height: number,
+): Promise<CmsImage | undefined> {
   try {
     const image = await getImage({ src, width, height, format: 'webp', quality: 78 });
     const w = Number(image.attributes.width) || width;

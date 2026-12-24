@@ -152,7 +152,15 @@ function isTimestampSlug(slug: string): boolean {
   return /-\d{13}$/.test(slug);
 }
 
+let articlesListMemo: Promise<NewsListRow[]> | null = null;
+let resourcesListMemo: Promise<Awaited<ReturnType<typeof fetchPublishedResources>>> | null = null;
+
 export async function getPublishedArticlesList(): Promise<NewsListRow[]> {
+  if (!articlesListMemo) articlesListMemo = fetchPublishedArticlesList();
+  return articlesListMemo;
+}
+
+async function fetchPublishedArticlesList(): Promise<NewsListRow[]> {
   const supabase = getSupabase();
   if (!supabase) return [];
   const { data, error } = await supabase
@@ -189,6 +197,11 @@ export async function getArticleBySlug(slug: string): Promise<NewsArticleRow | n
 }
 
 export async function getPublishedResources() {
+  if (!resourcesListMemo) resourcesListMemo = fetchPublishedResources();
+  return resourcesListMemo;
+}
+
+async function fetchPublishedResources() {
   const supabase = getSupabase();
   if (!supabase) return [];
   const { data, error } = await supabase

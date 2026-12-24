@@ -21,6 +21,10 @@ const cmsLastmod = await loadCmsLastmodMap({
 export default defineConfig({
   output: 'static',
   trailingSlash: 'never',
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   site: env.PUBLIC_SITE_URL || 'https://web.omgexp.com',
   redirects: {
     '/services/customs-documents': '/services/shipping-customs',

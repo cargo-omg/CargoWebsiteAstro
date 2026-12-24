@@ -1,0 +1,185 @@
+---
+import { APP_URL, BRAND_NAME } from '@/lib/site';
+
+const loginUrl = `${APP_URL}/site/login`;
+const registerUrl = `${APP_URL}/site/register`;
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const navLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/services', label: 'Services' },
+  { href: '/newsroom', label: 'Newsroom' },
+  { href: '/resources', label: 'Resources' },
+  { href: '/about', label: 'About Us' },
+  { href: '/contact', label: 'Contact Us' },
+];
+
+function isActive(href: string) {
+  if (href === '/') return pathname === '/';
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+---
+
+<header class="sticky top-0 z-50 border-b border-[var(--line)] bg-white">
+  <div class="marketing-container flex h-[70px] items-center gap-6">
+    <a href="/" class="flex shrink-0 items-center">
+      <img
+        src="/logo/OMG-LOGO-Color.png"
+        alt={`${BRAND_NAME} logo`}
+        width={280}
+        height={86}
+        class="h-[46px] w-auto sm:h-[48px]"
+        decoding="async"
+        fetchpriority="high"
+      />
+    </a>
+
+    <nav class="ml-auto hidden items-center gap-1 md:flex">
+      <a
+        href="/#track-awb"
+        data-track-awb
+        class="font-display inline-flex items-center gap-1.5 px-3.5 py-2 text-[14.5px] font-semibold"
+        style="color: var(--navy-700); border-bottom: 2px solid transparent; margin-bottom: -2px;"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" style="color: var(--green-600);">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        Track
+      </a>
+      {
+        navLinks.map((link) => {
+          const active = isActive(link.href);
+          return (
+            <a
+              href={link.href}
+              class="font-display px-3.5 py-2 text-[14.5px] font-semibold transition-colors"
+              style={`color: ${active ? 'var(--navy-700)' : 'var(--muted)'}; border-bottom: ${active ? '2px solid var(--green-500)' : '2px solid transparent'}; margin-bottom: -2px;`}
+            >
+              {link.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="ml-auto flex items-center gap-2.5 sm:gap-2.5 md:ml-0">
+      <a
+        href={registerUrl}
+        class="hidden rounded-[var(--radius-sm)] border-[1.5px] px-4 py-1.5 text-sm font-semibold sm:inline-block"
+        style="border-color: var(--line-strong); color: var(--navy-700);"
+      >
+        Register
+      </a>
+      <a
+        href={loginUrl}
+        class="hidden rounded-[var(--radius-sm)] px-[17px] py-2 text-sm font-semibold text-white sm:inline-block"
+        style="background-color: var(--green-500);"
+      >
+        Login
+      </a>
+
+      <button
+        type="button"
+        id="omgexp-menu-toggle"
+        class="flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] md:hidden"
+        style="color: var(--navy-700);"
+        aria-label="Toggle menu"
+        aria-expanded="false"
+        aria-controls="omgexp-mobile-menu"
+      >
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" data-menu-icon="open">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+        <svg class="hidden h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" data-menu-icon="close">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="omgexp-mobile-menu" class="hidden border-t border-[var(--line)] bg-white md:hidden">
+    <nav class="marketing-container flex flex-col gap-1 py-4">
+      <a
+        href="/#track-awb"
+        data-track-awb
+        class="font-display min-h-[44px] px-2 py-3 text-sm font-semibold"
+        style="color: var(--green-600);"
+      >
+        Track AWB
+      </a>
+      {
+        navLinks.map((link) => (
+          <a
+            href={link.href}
+            class="font-display min-h-[44px] px-2 py-3 text-sm font-semibold"
+            style="color: var(--navy-700);"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <div class="mt-2 flex gap-2 border-t border-[var(--line)] pt-3">
+        <a
+          href={registerUrl}
+          class="flex min-h-[44px] flex-1 items-center justify-center rounded-[var(--radius-sm)] border text-sm font-semibold"
+          style="border-color: var(--line-strong); color: var(--navy-700);"
+        >
+          Register
+        </a>
+        <a
+          href={loginUrl}
+          class="flex min-h-[44px] flex-1 items-center justify-center rounded-[var(--radius-sm)] text-sm font-semibold text-white"
+          style="background-color: var(--green-500);"
+        >
+          Login
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById('omgexp-menu-toggle');
+  const menu = document.getElementById('omgexp-mobile-menu');
+  const openIcon = toggle?.querySelector('[data-menu-icon="open"]');
+  const closeIcon = toggle?.querySelector('[data-menu-icon="close"]');
+  let prevOverflow = '';
+
+  function setMenu(open: boolean) {
+    if (!toggle || !menu) return;
+    menu.classList.toggle('hidden', !open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    openIcon?.classList.toggle('hidden', open);
+    closeIcon?.classList.toggle('hidden', !open);
+    if (open) {
+      prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = prevOverflow;
+    }
+  }
+
+  toggle?.addEventListener('click', () => {
+    setMenu(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  menu?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => setMenu(false));
+  });
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-track-awb]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      setMenu(false);
+      if (window.location.pathname !== '/') return;
+      event.preventDefault();
+      requestAnimationFrame(() => {
+        document.getElementById('track-awb')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        window.dispatchEvent(new Event('omgexp:track-focus'));
+        if (window.location.hash !== '#track-awb') {
+          history.replaceState(null, '', `${window.location.pathname}${window.location.search}#track-awb`);
+        }
+      });
+    });
+  });
+</script>
